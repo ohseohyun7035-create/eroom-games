@@ -386,7 +386,53 @@ function box(sel){
 addEventListener('resize',()=>{fit();if(app.classList.contains('done')){fitPapers(app);fitHead(app)}});
 title();
 // ===== 선생님께 바로 공유 (구글 드라이브 반별 폴더) =====
-const SEND_URL='https://script.google.com/macros/s/AKfycbxGqQZW0mGk8I-eQzDfDYwOIjXBtejeyfsGV_Rt0jP8p_OVcOGA_Tci7rYaJN_PXsUo/exec';   // ← 구글 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 넣어요
+/* ===== 선생님 설정: 편지 받을 선생님 링크(앱스 스크립트 …/exec)를 기기마다 저장 ===== */
+(function(){
+ var K='eroom_send_url';
+ Object.defineProperty(window,'SEND_URL',{configurable:true,get:function(){try{return localStorage.getItem(K)||SEND_DEFAULT}catch(e){return SEND_DEFAULT}}});
+ var BS='font:inherit;font-size:16px;padding:9px 16px;border-radius:12px;border:2px solid #ddd;background:#fff;cursor:pointer';
+ function open(){
+  var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100000;display:flex;align-items:center;justify-content:center';
+  o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;width:min(560px,92vw);font-size:17px;line-height:1.5;color:#333;text-align:left">'
+   +'<div style="font-size:22px;margin-bottom:6px">⚙️ 선생님 설정</div>'
+   +'<div style="font-size:14px;color:#666;margin-bottom:10px">편지를 받을 선생님의 <b>구글 앱스 스크립트 웹앱 주소(…/exec)</b>를 넣어 주세요.<br>이 기기에 저장돼요. 비워 두면 기본 주소로 보내요.</div>'
+   +'<input id="tsin" style="width:100%;box-sizing:border-box;font-size:15px;padding:10px;border:2px solid #ddd;border-radius:10px" placeholder="https://script.google.com/macros/s/…/exec">'
+   +'<div id="tsmsg" style="font-size:13px;color:#c0392b;min-height:18px;margin-top:6px"></div>'
+   +'<div style="font-size:13px;color:#888">지금 보내는 곳: '+(cur?'선생님이 넣은 주소':'기본 주소')+'</div>'
+   +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">'
+   +'<button id="tsdef" style="'+BS+'">기본 주소로</button><button id="tsno" style="'+BS+'">닫기</button>'
+   +'<button id="tsok" style="'+BS+';background:#16a34a;border-color:#16a34a;color:#fff">저장</button></div></div>';
+  document.body.appendChild(o);
+  var inp=o.querySelector('#tsin');inp.value=cur;
+  function close(){o.remove()}
+  o.querySelector('#tsno').onclick=close;
+  o.onclick=function(e){if(e.target===o)close()};
+  o.querySelector('#tsdef').onclick=function(){try{localStorage.removeItem(K)}catch(e){}close();alert('기본 주소로 되돌렸어요.')};
+  o.querySelector('#tsok').onclick=function(){
+   var v=inp.value.trim().replace(/\/macros\/u\/\d+\//,'/macros/');
+   if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(v)){o.querySelector('#tsmsg').textContent='주소를 확인해 주세요. https://script.google.com/macros/s/…/exec 형식이어야 해요.';return}
+   try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}
+   close();alert(v?'저장했어요. 이제 이 주소로 편지를 보내요.':'기본 주소로 보내요.');
+  };
+  setTimeout(function(){inp.focus()},50);
+ }
+ window.openTeacherSettings=open;
+ function ui(){
+  if(document.getElementById('tset'))return;
+  var b=document.createElement('button');b.id='tset';b.type='button';b.textContent='⚙️';b.title='선생님 설정 (길게 누르기)';
+  b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:99999;width:44px;height:44px;border-radius:50%;border:2px solid #ddd;background:#fff;opacity:.45;font-size:22px;line-height:1;padding:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none';
+  var t;function up(){clearTimeout(t)}
+  b.addEventListener('pointerdown',function(e){e.preventDefault();t=setTimeout(open,800)});   // 아이들이 실수로 누르지 않게 0.8초 길게 눌러야 열려요
+  b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+  b.addEventListener('contextmenu',function(e){e.preventDefault()});
+  document.body.appendChild(b);
+ }
+ if(document.body)ui();else addEventListener('DOMContentLoaded',ui);
+})();
+
+const SEND_DEFAULT='https://script.google.com/macros/s/AKfycbxGqQZW0mGk8I-eQzDfDYwOIjXBtejeyfsGV_Rt0jP8p_OVcOGA_Tci7rYaJN_PXsUo/exec';   // ← 구글 앱스 스크립트 웹 앱 주소(…/exec)를 여기에 넣어요
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 function parseFilter(f){const o={b:1,s:1};if(!f||f=='none')return o;const b=/brightness\(([\d.]+)\)/.exec(f),q=/saturate\(([\d.]+)\)/.exec(f);if(b)o.b=+b[1];if(q)o.s=+q[1];return o}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
