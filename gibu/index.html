@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나눔 기부 퀴즈</title>
+<meta name="claude:search" content="초등학생을 위한 기부 퀴즈 웹앱입니다. 기부할 수 있는 품목, 기부를 받는 사람, 기부를 할 수 있는 사람, 기부하는 마음 네 가지 주제의 3지선다 문제를 큰 그림과 버튼으로 풉니다. 정답·오답 효과음, 문제 읽어주기, 별점 결과 화면이 있는 따뜻한 색감의 학습 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3e6,#2a1d18);--card:light-dark(#ffffff,#3a2a23);--ink:light-dark(#3b2418,#fbeee4);--soft:light-dark(#8a6a58,#d5b9a7);--main:#ff6b57;--blue:light-dark(#3d7bd9,#7fb0ff);--sun:#ffc93c;--ok:#2fae6a;--no:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Jua",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--main);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+header h1{margin:0;font-size:clamp(24px,5vw,34px);font-weight:400}
+.snd{background:rgba(255,255,255,.22);border-radius:999px;padding:8px 16px;min-height:44px;font-size:17px;color:#fff}
+</style>
+<header><div class="wrap"><h1>💝 나눔 기부 퀴즈</h1><button class="snd" id="sndBtn" aria-pressed="true">🔔 소리 켬</button></div></header>
+
+<style>
+#home .hero{text-align:center;padding:18px 0 8px}
+#home .heart{font-size:clamp(72px,16vw,120px);line-height:1;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+#home h2{font-size:clamp(28px,6vw,44px);font-weight:400;margin:8px 0 4px;line-height:1.15}
+#home p{margin:0 0 18px;color:var(--soft)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.topic{background:var(--card);border-radius:24px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 light-dark(#f2d4bf,#1c130f);transition:transform .15s;min-height:150px;justify-content:center}
+.topic:hover{transform:translateY(-3px)}
+.topic .ic{font-size:52px;line-height:1.1}
+.topic b{font-weight:400;font-size:clamp(20px,4.4vw,26px)}
+.topic small{color:var(--soft);font-size:15px}
+.all{grid-column:1/-1;background:var(--sun);color:#3b2418;min-height:80px;flex-direction:row;gap:12px}
+.all .ic{font-size:40px}
+</style>
+<main id="home" class="wrap">
+  <div class="hero">
+    <div class="heart">🎁</div>
+    <h2>나누면 마음이 커져요!</h2>
+    <p>어떤 문제를 풀어 볼까요? 하나를 골라 주세요.</p>
+  </div>
+  <div class="topics" id="topics"></div>
+</main>
+
+<style>
+#quiz .bar{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+#quiz .track{flex:1;height:16px;background:light-dark(#f6dccb,#4a372e);border-radius:999px;overflow:hidden}
+#quiz .fill{height:100%;background:var(--main);border-radius:999px;transition:width .3s;width:0}
+#quiz .count{font-size:18px;color:var(--soft);white-space:nowrap}
+.home{background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:16px}
+.qcard{background:var(--card);border-radius:28px;padding:20px 18px 22px;text-align:center;box-shadow:0 6px 0 light-dark(#f2d4bf,#1c130f)}
+.tag{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:3px 14px;font-size:15px}
+.pic{font-size:clamp(70px,17vw,110px);line-height:1.15;margin:8px 0 2px}
+.q{font-size:clamp(23px,5vw,32px);line-height:1.3;margin:4px 0 6px}
+.read{background:light-dark(#eaf1ff,#2b3550);color:var(--blue);border-radius:999px;padding:6px 16px;min-height:44px;font-size:16px;margin-bottom:14px}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:start;background:light-dark(#fff8f1,#46342b);border:3px solid light-dark(#f4d5c0,#5a4338);border-radius:20px;padding:12px 16px;min-height:72px;font-size:clamp(20px,4.4vw,26px);transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){transform:scale(1.02);border-color:var(--main)}
+.opt .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:20px}
+.opt .e{font-size:36px;flex:none}
+.opt.right{border-color:var(--ok);background:light-dark(#e3f7ea,#1f3a2a)}
+.opt.right .n{background:var(--ok)}
+.opt.wrong{border-color:var(--no);background:light-dark(#fde8e8,#45232a);animation:shake .4s}
+.opt.wrong .n{background:var(--no)}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.fb{margin-top:16px;border-radius:20px;padding:14px 16px;font-size:clamp(19px,4vw,23px)}
+.fb.ok{background:light-dark(#e3f7ea,#1f3a2a)}
+.fb.no{background:light-dark(#fff1d6,#3f3220)}
+.fb .big{font-size:clamp(30px,7vw,42px);display:block;line-height:1.2}
+.next{margin-top:14px;background:var(--main);color:#fff;border-radius:999px;padding:12px 34px;min-height:56px;font-size:24px;box-shadow:0 4px 0 #c94a39}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 #c94a39}
+</style>
+<main id="quiz" class="wrap hide">
+  <div class="bar">
+    <button class="home" id="homeBtn">🏠 처음으로</button>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="qcard">
+    <div class="qa">
+      <span class="tag" id="tag"></span>
+      <div class="pic" id="pic"></div>
+      <div class="q" id="q"></div>
+      <button class="read" id="readBtn">🔊 문제 읽어 주기</button>
+    </div>
+    <div class="qb">
+      <div class="opts" id="opts"></div>
+      <div class="fb hide" id="fb"></div>
+      <button class="next hide" id="nextBtn">다음 문제 ▶</button>
+    </div>
+  </div>
+<style>
+/* 태블릿 가로 모드: 스크롤 없이 한 화면에 */
+@media (orientation:landscape) and (min-width:700px) and (max-height:1000px){
+  header .wrap{padding-block:6px}
+  header h1{font-size:26px}
+  .wrap{max-width:1180px;padding:10px 20px}
+  #home .hero{padding:4px 0 4px}
+  #home .heart{font-size:min(70px,11vh)}
+  #home h2{font-size:min(36px,6vh);margin:2px 0}
+  #home p{margin-bottom:10px}
+  .topics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .topic{min-height:min(170px,26vh);padding:10px 8px}
+  .topic .ic{font-size:min(52px,8vh)}
+  .all{min-height:min(76px,11vh)}
+  #quiz .bar{margin:0 0 10px}
+  .qcard{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:center;padding:16px 20px;height:calc(100vh - 140px);height:calc(100dvh - 140px);min-height:380px}
+  .qa{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .pic{font-size:min(110px,17vh);margin:6px 0 0}
+  .q{font-size:min(30px,5vh)}
+  .read{margin-bottom:0}
+  .qb{display:flex;flex-direction:column;justify-content:center;gap:0}
+  .opts{gap:min(12px,1.6vh)}
+  .opt{min-height:min(72px,11vh);padding:6px 14px;font-size:min(25px,4.2vh)}
+  .opt .e{font-size:min(34px,5.5vh)}
+  .fb{margin-top:min(12px,1.6vh);padding:8px 14px;font-size:min(21px,3.4vh);line-height:1.35}
+  .fb .big{font-size:min(30px,5vh)}
+  .next{margin-top:min(10px,1.4vh);min-height:min(56px,8.5vh);padding-block:6px;align-self:center}
+  #result .box{margin-top:0;padding:14px 18px}
+  #result .medal{font-size:min(100px,15vh)}
+  #result .stars{font-size:min(52px,8vh)}
+  #result p{margin-bottom:12px}
+}
+</style>
+</main>
+
+<style>
+#result{text-align:center}
+#result .box{background:var(--card);border-radius:28px;padding:26px 18px;box-shadow:0 6px 0 light-dark(#f2d4bf,#1c130f);margin-top:12px}
+#result .medal{font-size:clamp(80px,18vw,120px);line-height:1.1}
+#result h2{font-weight:400;font-size:clamp(28px,6vw,42px);margin:6px 0}
+#result .stars{font-size:clamp(38px,9vw,56px);letter-spacing:4px}
+#result .score{font-size:26px;margin:6px 0 4px}
+#result p{color:var(--soft);margin:0 0 18px}
+#result .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ghost{background:light-dark(#fff1e4,#46342b);border-radius:999px;padding:12px 28px;min-height:56px;font-size:22px}
+</style>
+<main id="result" class="wrap hide">
+  <div class="box">
+    <div class="medal" id="medal"></div>
+    <h2 id="rTitle"></h2>
+    <div class="stars" id="stars"></div>
+    <div class="score" id="score"></div>
+    <p id="rMsg"></p>
+    <div class="row">
+      <button class="next" id="againBtn">🔁 다시 풀기</button>
+      <button class="ghost" id="backBtn">🏠 주제 고르기</button>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const TOPICS=[
+ {id:'item',ic:'📦',name:'기부 품목',sub:'무엇을 나눌까요?'},
+ {id:'get',ic:'🤲',name:'기부 받는 사람',sub:'누구에게 줄까요?'},
+ {id:'give',ic:'🙋',name:'기부하는 사람',sub:'누가 나눌 수 있을까요?'},
+ {id:'heart',ic:'💗',name:'기부하는 마음',sub:'어떤 마음이 좋을까요?'}
+];
+// 첫 번째 보기가 정답 (화면에서는 섞어서 보여 줌)
+const Q=[
+ {t:'item',p:'🗑️',q:'다음 중 기부할 수 <u>없는</u> 것은?',o:[['쓰레기','🗑️'],['깨끗한 책','📚'],['따뜻한 옷','🧥']],e:'쓰레기는 기부할 수 없어요. 다른 사람이 쓸 수 있는 물건을 나눠요.'},
+ {t:'item',p:'📖',q:'다 읽은 동화책은 어떻게 하면 좋을까요?',o:[['도서관이나 친구에게 기부해요','🤝'],['쓰레기통에 버려요','🗑️'],['찢어서 놀아요','✂️']],e:'다 읽은 책을 나누면 다른 친구도 재미있게 읽을 수 있어요.'},
+ {t:'item',p:'🥫',q:'음식을 기부할 때 꼭 확인할 것은?',o:[['소비기한','📅'],['포장지 색깔','🎨'],['상자 크기','📦']],e:'소비기한이 지나지 않은 안전한 음식을 기부해요.'},
+ {t:'item',p:'👕',q:'다음 중 기부하기 좋은 옷은?',o:[['깨끗하고 멀쩡한 옷','👕'],['찢어진 옷','🩹'],['더러운 양말','🧦']],e:'받는 사람이 바로 입을 수 있게 깨끗한 옷을 나눠요.'},
+ {t:'item',p:'🍜',q:'다음 중 음식 기부로 알맞은 것은?',o:[['라면','🍜'],['다 쓴 건전지','🔋'],['깨진 컵','🥛']],e:'라면은 오래 두고 먹을 수 있어서 음식 기부로 많이 나눠요. 포장이 뜯어지지 않았는지도 확인해요.'},
+ {t:'item',p:'🙌',q:'물건 말고도 기부할 수 있는 것은?',o:[['나의 시간과 재능 (봉사)','⏰'],['친구의 물건','🎒'],['나의 숙제','📝']],e:'봉사도 기부예요! 노래, 그림, 도움 같은 나의 재능을 나눌 수 있어요.'},
+ {t:'get',p:'💊',q:'약을 기부받으면 가장 좋은 사람은?',o:[['아픈 사람','🤒'],['운동선수','🏃'],['가수','🎤']],e:'약은 아파서 치료가 필요한 사람에게 꼭 필요해요.'},
+ {t:'get',p:'📚',q:'책이 부족해서 책을 받으면 좋은 곳은?',o:[['시골의 작은 학교','🏫'],['큰 서점','🏬'],['책을 만드는 출판사','🏢']],e:'책이 부족한 작은 학교나 마을 도서관 친구들에게 책을 나눠요.'},
+ {t:'get',p:'🍚',q:'음식을 기부받으면 좋은 사람은?',o:[['배고픈 이웃','🥺'],['방금 밥을 먹은 사람','😋'],['식당 주인','👨‍🍳']],e:'끼니를 챙기기 어려운 배고픈 이웃에게 음식이 필요해요.'},
+ {t:'get',p:'🌊',q:'홍수 같은 재난을 당한 사람에게 필요한 것은?',o:[['물과 음식, 약','💧'],['트로피','🏆'],['색종이','🟥']],e:'재난을 당한 사람에게는 물, 음식, 약처럼 살아가는 데 꼭 필요한 것을 보내요.'},
+ {t:'get',p:'👵',q:'혼자 사는 어르신께 기부하면 좋은 것은?',o:[['맛있는 반찬','🍱'],['축구공','⚽'],['장난감 자동차','🚗']],e:'혼자 사시는 어르신께 반찬을 나누면 든든한 식사를 하실 수 있어요.'},
+ {t:'give',p:'💊',q:'약을 기부할 수 있는 사람은?',o:[['약사','🧑‍⚕️'],['소방관','🧑‍🚒'],['가수','🎤']],e:'약사는 약국에서 약을 다루는 사람이라 약을 기부할 수 있어요.'},
+ {t:'give',p:'📚',q:'책을 기부할 수 있는 사람은?',o:[['작가','✍️'],['어부','🎣'],['미용사','💇']],e:'작가는 책을 쓰는 사람이에요. 자신이 쓴 책을 기부할 수 있어요.'},
+ {t:'give',p:'🥬',q:'쌀과 채소를 기부할 수 있는 사람은?',o:[['농부','🧑‍🌾'],['사서','📖'],['경찰관','👮']],e:'농부는 쌀과 채소를 길러요. 기른 곡식을 나눌 수 있어요.'},
+ {t:'give',p:'🍞',q:'빵을 기부할 수 있는 사람은?',o:[['제빵사','🧑‍🍳'],['약사','💊'],['우체부','📮']],e:'제빵사는 빵을 만드는 사람이라 맛있는 빵을 나눌 수 있어요.'},
+ {t:'give',p:'🧒',q:'어린이도 기부를 할 수 있을까요?',o:[['네, 누구나 할 수 있어요','⭕'],['아니요, 어른만 해요','❌'],['아니요, 부자만 해요','💰']],e:'기부는 누구나 할 수 있어요. 작은 나눔도 큰 힘이 돼요!'},
+ {t:'heart',p:'💗',q:'기부할 때 어떤 마음이 좋을까요?',o:[['나누고 싶은 따뜻한 마음','🥰'],['자랑하고 싶은 마음','😎'],['억지로 하는 마음','😒']],e:'다른 사람을 돕고 싶은 따뜻한 마음으로 기부해요.'},
+ {t:'heart',p:'🎁',q:'기부할 물건은 어떤 것이 좋을까요?',o:[['깨끗하고 쓸 수 있는 것','✨'],['망가진 것','💥'],['나도 쓰기 싫은 것','🙅']],e:'내가 받아도 기쁠 만한 깨끗하고 쓸 수 있는 물건을 나눠요.'},
+ {t:'heart',p:'🤝',q:'기부를 받은 친구를 만나면 어떻게 할까요?',o:[['다정하게 대해요','😊'],['놀려요','😝'],['자랑해요','📢']],e:'기부를 받은 친구도 똑같이 소중한 친구예요. 다정하게 대해요.'},
+ {t:'heart',p:'🌟',q:'기부를 하고 나면 내 마음은 어떨까요?',o:[['뿌듯하고 행복해요','😄'],['화가 나요','😠'],['무서워요','😨']],e:'나눔을 하면 받는 사람도, 주는 나도 행복해져요.'},
+ {t:'heart',p:'🫶',q:'받는 사람을 먼저 생각하는 마음을 무엇이라고 할까요?',o:[['배려','🫶'],['욕심','🤑'],['질투','😤']],e:'받는 사람의 기분과 필요를 생각하는 마음이 배려예요.'}
+];
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={view:'home',topic:null,list:[],i:0,score:0,answered:null,sound:true};
+
+// 효과음
+let ac=null;
+function tone(seq){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    let t=ac.currentTime;
+    seq.forEach(([f,d,type])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.8});
+  }catch(e){}
+}
+const ding=()=>tone([[660,.15],[880,.15],[1320,.3]]);
+const buzz=()=>tone([[220,.25,'square'],[180,.35,'square']]);
+const fanfare=()=>tone([[523,.18],[659,.18],[784,.18],[1047,.45]]);
+
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u);
+  }catch(e){}
+}
+const plain=h=>h.replace(/<[^>]+>/g,'');
+
+function show(v){
+  S.view=v;
+  ['home','quiz','result'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+  window.scrollTo(0,0);save();
+}
+
+$('topics').innerHTML=TOPICS.map(t=>`<button class="topic" data-t="${t.id}"><span class="ic">${t.ic}</span><b>${t.name}</b><small>${t.sub}</small></button>`).join('')+
+ `<button class="topic all" data-t="all"><span class="ic">🏅</span><b>전체 도전 (${Q.length}문제)</b></button>`;
+
+function start(topic){
+  const pool=topic==='all'?Q:Q.filter(q=>q.t===topic);
+  S.topic=topic;S.i=0;S.score=0;S.answered=null;
+  S.list=shuffle(pool.map(q=>Q.indexOf(q))).map(k=>({k,order:shuffle([0,1,2])}));
+  show('quiz');render();
+}
+
+function render(){
+  const item=S.list[S.i],d=Q[item.k],tp=TOPICS.find(t=>t.id===d.t);
+  $('tag').textContent=tp.ic+' '+tp.name;
+  $('pic').textContent=d.p;
+  $('q').innerHTML=d.q;
+  $('count').textContent=(S.i+1)+' / '+S.list.length;
+  $('fill').style.width=(S.i/S.list.length*100)+'%';
+  $('opts').innerHTML=item.order.map((oi,n)=>`<button class="opt" data-o="${oi}"><span class="n">${n+1}</span><span class="e">${d.o[oi][1]}</span><span>${d.o[oi][0]}</span></button>`).join('');
+  $('fb').className='fb hide';$('nextBtn').classList.add('hide');
+  if(S.answered!==null)mark(S.answered,false);
+  save();
+}
+
+function mark(choice,fresh){
+  const d=Q[S.list[S.i].k],ok=choice===0;
+  document.querySelectorAll('.opt').forEach(b=>{
+    const o=+b.dataset.o;b.disabled=true;
+    if(o===0)b.classList.add('right');
+    else if(o===choice)b.classList.add('wrong');
+  });
+  const fb=$('fb');
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=`<span class="big">${ok?'⭕ 정답이에요!':'❌ 아쉬워요!'}</span>${ok?'':'정답은 <b>'+d.o[0][0]+'</b>예요.<br>'}${d.e}`;
+  const nb=$('nextBtn');nb.classList.remove('hide');
+  nb.textContent=S.i===S.list.length-1?'결과 보기 🎉':'다음 문제 ▶';
+  if(fresh){ok?ding():buzz();nb.focus({preventScroll:true});}
+}
+
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  S.answered=+b.dataset.o;if(S.answered===0)S.score++;
+  mark(S.answered,true);save();
+});
+
+$('nextBtn').addEventListener('click',()=>{
+  try{speechSynthesis.cancel()}catch(e){}
+  if(S.i<S.list.length-1){S.i++;S.answered=null;render();}
+  else{$('fill').style.width='100%';result();}
+});
+
+function result(){
+  const n=S.list.length,r=S.score/n;
+  const star=r===1?3:r>=.6?2:r>0?1:0;
+  $('medal').textContent=star===3?'🏆':star===2?'🥈':'🌱';
+  $('rTitle').textContent=star===3?'나눔 박사 탄생!':star===2?'참 잘했어요!':'다시 도전해 봐요!';
+  $('stars').textContent='★'.repeat(star)+'☆'.repeat(3-star);
+  $('score').textContent=n+'문제 중 '+S.score+'문제 맞혔어요';
+  $('rMsg').textContent=star===3?'기부에 대해 모두 알고 있어요. 나눔을 실천해 봐요!':'틀린 문제를 다시 풀면 더 잘할 수 있어요.';
+  show('result');
+  if(star>=2)fanfare();
+}
+
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(b)start(b.dataset.t)});
+$('homeBtn').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}show('home')});
+$('backBtn').addEventListener('click',()=>show('home'));
+$('againBtn').addEventListener('click',()=>start(S.topic));
+$('readBtn').addEventListener('click',()=>{
+  const item=S.list[S.i],d=Q[item.k];
+  speak(plain(d.q)+' '+item.order.map((oi,n)=>(n+1)+'번, '+d.o[oi][0]).join('. '));
+});
+$('sndBtn').addEventListener('click',()=>{
+  S.sound=!S.sound;
+  $('sndBtn').textContent=S.sound?'🔔 소리 켬':'🔕 소리 끔';
+  $('sndBtn').setAttribute('aria-pressed',S.sound);save();
+});
+
+function save(){}
+function boot(d){
+  if(d&&d.view){S=Object.assign(S,d);}
+  $('sndBtn').textContent=S.sound?'🔔 소리 켬':'🔕 소리 끔';
+  if(S.view==='quiz'&&S.list.length){show('quiz');render();}
+  else if(S.view==='result'&&S.list.length){result();}
+  else show('home');
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
